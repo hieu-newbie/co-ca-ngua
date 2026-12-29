@@ -93,8 +93,11 @@ export function getInvitePinFromUrl(): string | null {
 }
 
 export function buildInviteUrl(pinCode: string): string {
-  const url = new URL(window.location.origin);
-  url.pathname = `/room/${pinCode}`;
+  const url = new URL(window.location.href);
+  url.pathname = url.pathname.replace(/\/room\/\d{6}\/?$/, '/');
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('pin', pinCode);
   return url.toString();
 }
 
@@ -106,7 +109,7 @@ export function clearInvitePinFromUrl(): void {
     if (hasQueryPin || hasRoomPath) {
       url.searchParams.delete('pin');
       if (hasRoomPath) {
-        url.pathname = '/';
+        url.pathname = url.pathname.replace(/\/room\/\d{6}\/?$/, '/');
       }
       window.history.replaceState({}, '', url.toString());
     }
